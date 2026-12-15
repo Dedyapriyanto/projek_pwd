@@ -1,0 +1,16 @@
+
+# Dependencies
+**/node_modules/
+**/vendor/
+
+# Environment
+**/.env
+**/.env.backup
+
+# Logs
+*.log
+
+# Build files
+**/.next/
+**/dist/
+**/build/
