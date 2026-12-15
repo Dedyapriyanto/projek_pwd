@@ -122,5 +122,7 @@ return [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
+    'jwt_secret' => env('JWT_SECRET'),
+    'jwt_ttl' => (int) env('JWT_TTL', 28800),
 
 ];
