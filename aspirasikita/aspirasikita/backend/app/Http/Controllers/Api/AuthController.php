@@ -62,4 +62,44 @@ class AuthController extends Controller {
     return response()->json(['ok' => true]);
     }
     public function me() { return response()->json(auth('api')->user()); }
+
+    /**
+     * POST /api/login — autentikasi email + password, menghasilkan JWT.
+     * Hanya email & password yang dibaca; field lain (mis. "role") diabaikan.
+     */
+    public function jwtLogin(Request $r) {
+        $d = $r->validate(['email' => 'required|email', 'password' => 'required|string']);
+        $u = Pengguna::where('email', $d['email'])->first();
+        if (!$u || !Hash::check($d['password'], $u->password_hash))
+            return response()->json(['message' => 'Email atau kata sandi salah.'], 401);
+        return response()->json([
+            'token_type' => 'Bearer',
+            'access_token' => JwtService::issue($u),
+            'expires_in' => JwtService::ttl(),
+            'user' => $this->identity($u),
+        ]);
+    }
+
+    /** GET /api/me — identitas & role pengguna dari token yang sedang dipakai. */
+    public function jwtMe() {
+        $u = auth('api')->user();
+        $p = auth('api')->payload();
+        return response()->json([
+            'user' => $this->identity($u),
+            'token' => ['jti' => $p->jti, 'issued_at' => $p->iat, 'expires_at' => $p->exp],
+        ]);
+    }
+
+    /** POST /api/logout — mencabut token saat ini (jti masuk daftar revoked). */
+    public function logout() {
+        JwtService::revoke(auth('api')->payload());
+        return response()->json(['message' => 'Logout berhasil. Token sudah tidak berlaku.']);
+    }
+
+    private function identity(Pengguna $u): array {
+        return [
+            'id_pengguna' => $u->id_pengguna, 'nama' => $u->nama, 'email' => $u->email,
+            'nim_nip' => $u->nim_nip, 'role' => $u->accessRole(), 'role_detail' => $u->role,
+        ];
+    }
 }
