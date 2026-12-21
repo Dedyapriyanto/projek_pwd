@@ -34,15 +34,17 @@ class AdminController extends Controller {
         return response()->json(['role' => $d['role']]);
     }
 
-    public function activity() {
+        public function activity() {
         $this->admin();
         return response()->json(
             DB::table('riwayat_status as h')
                 ->join('pengaduan as p', 'p.id_pengaduan', '=', 'h.id_pengaduan')
                 ->join('pengguna as u', 'u.id_pengguna', '=', 'h.id_pengguna')
                 ->orderByDesc('h.waktu')
-                ->select('h.id_riwayat', 'h.id_pengaduan', 'h.status_lama', 'h.status_baru', 'h.waktu',
-                    'p.kode_tiket', 'p.judul', 'u.nama as pelaku', 'u.role')
+                ->selectRaw("h.id_riwayat, h.id_pengaduan, h.status_lama, h.status_baru, h.waktu,
+                    p.kode_tiket, p.judul,
+                    case when p.is_anonim and h.id_pengguna = p.id_pengguna then 'Anonim' else u.nama end as pelaku,
+                    case when p.is_anonim and h.id_pengguna = p.id_pengguna then null else u.role end as role")
                 ->paginate(30)
         );
     }

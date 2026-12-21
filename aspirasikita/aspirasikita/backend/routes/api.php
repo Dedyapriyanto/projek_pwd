@@ -26,6 +26,8 @@ Route::middleware('auth:api')->group(function () {
     Route::get('pengaduan', [PengaduanController::class, 'index']);
     Route::post('pengaduan', [PengaduanController::class, 'store']);
     Route::get('pengaduan/{id}', [PengaduanController::class, 'show']);
+    Route::patch('pengaduan/{id}', [PengaduanController::class, 'update']);
+    Route::delete('pengaduan/{id}', [PengaduanController::class, 'destroy']);
     Route::post('pengaduan/{id}/tanggapan', [PengaduanController::class, 'tanggapan']);
     Route::patch('pengaduan/{id}/status', [PengaduanController::class, 'status']);
     Route::post('pengaduan/{id}/dukung', [PengaduanController::class, 'dukung']);
