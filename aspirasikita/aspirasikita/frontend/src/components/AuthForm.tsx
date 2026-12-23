@@ -13,7 +13,11 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   const reg = mode === "register";
 
   useEffect(() => {
-    if (reg) fetch("/api/proxy/prodi").then((r) => r.json()).then(setProdi).catch(() => setProdi([]));
+  if (!reg) return;
+  fetch("/api/proxy/prodi")
+    .then((r) => (r.ok ? r.json() : []))
+    .then((d) => setProdi(Array.isArray(d) ? d : []))
+    .catch(() => setProdi([]));
   }, [reg]);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
