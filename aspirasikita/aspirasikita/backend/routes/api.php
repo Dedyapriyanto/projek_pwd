@@ -35,14 +35,25 @@ Route::middleware('auth:api')->group(function () {
     Route::get('lampiran/{id}', [LampiranController::class, 'show']);
 
     // RBAC: khusus admin.
-    Route::middleware('role:admin')->group(function () {
+        Route::middleware('role:admin')->group(function () {
         Route::get('admin/users', [AdminController::class, 'users']);
         Route::patch('admin/users/{id}/role', [AdminController::class, 'updateRole']);
         Route::get('admin/activity', [AdminController::class, 'activity']);
-    });
+        Route::get('admin/kategori', [AdminController::class, 'kategoriIndex']);
+        Route::post('admin/kategori', [AdminController::class, 'kategoriStore']);
+        Route::patch('admin/kategori/{id}', [AdminController::class, 'kategoriUpdate']);
+        Route::delete('admin/kategori/{id}', [AdminController::class, 'kategoriDestroy']);
+
+        // tambahkan di sini:
+        Route::get('admin/kategori', [AdminController::class, 'kategoriIndex']);
+        Route::post('admin/kategori', [AdminController::class, 'kategoriStore']);
+        Route::patch('admin/kategori/{id}', [AdminController::class, 'kategoriUpdate']);
+        Route::delete('admin/kategori/{id}', [AdminController::class, 'kategoriDestroy']);
+        });
 
     // RBAC: khusus user (mahasiswa/petugas).
     Route::middleware('role:user')->group(function () {
         Route::get('user/ringkasan', [UserController::class, 'ringkasan']);
     });
 });
+

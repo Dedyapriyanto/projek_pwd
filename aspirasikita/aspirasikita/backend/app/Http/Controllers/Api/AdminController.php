@@ -3,6 +3,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class AdminController extends Controller {
     private function admin(): void {
@@ -47,5 +48,46 @@ class AdminController extends Controller {
                     case when p.is_anonim and h.id_pengguna = p.id_pengguna then null else u.role end as role")
                 ->paginate(30)
         );
+    }
+
+    public function kategoriIndex() {
+        $this->admin();
+        return response()->json(
+            DB::table('kategori as k')
+                ->leftJoin('unit_kerja as u', 'u.id_unit', '=', 'k.id_unit')
+                ->orderBy('k.nama_kategori')
+                ->get(['k.id_kategori', 'k.nama_kategori', 'k.id_unit', 'u.nama_unit'])
+        );
+    }
+
+    public function kategoriStore(Request $r) {
+        $this->admin();
+        $d = $r->validate([
+            'nama_kategori' => 'required|string|max:100|unique:kategori,nama_kategori',
+            'id_unit' => 'required|exists:unit_kerja,id_unit',
+        ]);
+        $id = DB::table('kategori')->insertGetId($d, 'id_kategori');
+        return response()->json(['id_kategori' => $id], 201);
+    }
+
+    public function kategoriUpdate(Request $r, int $id) {
+        $this->admin();
+        abort_unless(DB::table('kategori')->where('id_kategori', $id)->exists(), 404, 'Kategori tidak ditemukan.');
+        $d = $r->validate([
+            'nama_kategori' => ['sometimes', 'required', 'string', 'max:100',
+                Rule::unique('kategori', 'nama_kategori')->ignore($id, 'id_kategori')],
+            'id_unit' => 'sometimes|required|exists:unit_kerja,id_unit',
+        ]);
+        if ($d) DB::table('kategori')->where('id_kategori', $id)->update($d);
+        return response()->json(['message' => 'Kategori diperbarui']);
+    }
+
+    public function kategoriDestroy(int $id) {
+        $this->admin();
+        abort_unless(DB::table('kategori')->where('id_kategori', $id)->exists(), 404, 'Kategori tidak ditemukan.');
+        abort_if(DB::table('pengaduan')->where('id_kategori', $id)->exists(), 409,
+            'Kategori masih dipakai pengaduan, tidak bisa dihapus.');
+        DB::table('kategori')->where('id_kategori', $id)->delete();
+        return response()->noContent();
     }
 }
