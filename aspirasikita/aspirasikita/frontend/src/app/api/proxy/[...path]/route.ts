@@ -25,4 +25,4 @@ async function handle(req: Request, { params }: { params: Promise<{ path: string
     return NextResponse.json({ message: "Backend tidak dapat dihubungi." }, { status: 502 });
   }
 }
-export { handle as GET, handle as POST, handle as PATCH };
+export { handle as GET, handle as POST, handle as PATCH, handle as PUT, handle as DELETE };

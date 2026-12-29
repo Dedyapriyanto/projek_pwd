@@ -14,3 +14,5 @@
 **/.next/
 **/dist/
 **/build/
+
+*.bak

@@ -9,14 +9,14 @@ class DatabaseSeeder extends Seeder {
     public function run(): void {
         DB::table('prodi')->insert([
             ['nama_prodi' => 'Informatika', 'fakultas' => 'Teknik'],
-            ['nama_prodi' => 'Manajemen', 'fakultas' => 'feb'],
-            ['nama_prodi' => 'Industri', 'fakultas' => 'teknik'],
-            ['nama_prodi' => 'Hukum', 'fakultas' => 'hukum'],
-            ['nama_prodi' => 'Psikolog', 'fakultas' => 'psikolog'],
-            ['nama_prodi' => 'Kedokteran', 'fakultas' => 'kedokteran'],
-            ['nama_prodi' => 'Pendidikan Agama Islam', 'fakultas' => 'fai'],
-            ['nama_prodi' => 'Gizi', 'fakultas' => 'fkm'],
-            ['nama_prodi' => 'Farmasi', 'fakultas' => 'farmasi'],
+            ['nama_prodi' => 'Manajemen', 'fakultas' => 'Ekonomi dan Bisnis'],
+            ['nama_prodi' => 'Industri', 'fakultas' => 'Teknik'],
+            ['nama_prodi' => 'Hukum', 'fakultas' => 'Hukum'],
+            ['nama_prodi' => 'Psikologi', 'fakultas' => 'Psikologi'],
+            ['nama_prodi' => 'Kedokteran', 'fakultas' => 'Kedokteran'],
+            ['nama_prodi' => 'Pendidikan Agama Islam', 'fakultas' => 'Agama Islam'],
+            ['nama_prodi' => 'Gizi', 'fakultas' => 'Kesehatan Masyarakat'],
+            ['nama_prodi' => 'Farmasi', 'fakultas' => 'Farmasi'],
 
         ]);
         DB::table('unit_kerja')->insert([
