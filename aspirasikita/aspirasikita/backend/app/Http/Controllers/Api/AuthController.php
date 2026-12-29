@@ -30,14 +30,19 @@ class AuthController extends Controller {
     }
     public function profile() {
         $u = auth('api')->user();
-        $stat = DB::table('pengaduan')->where('id_pengguna', $u->id_pengguna)
-            ->selectRaw("count(*) as total, count(*) filter (where status = 'selesai') as selesai")->first();
+        $stat = DB::table('pengaduan')
+            ->where('id_pengguna', $u->id_pengguna)
+            ->selectRaw("COUNT(*) as total, SUM(CASE WHEN status = 'selesai' THEN 1 ELSE 0 END) as selesai")
+            ->first();
+
         return response()->json([
             'user' => $u,
             'statistik' => [
                 'aspirasi' => (int) $stat->total,
                 'selesai' => (int) $stat->selesai,
-                'dukungan' => DB::table('dukungan')->where('id_pengguna', $u->id_pengguna)->count(),
+                'dukungan' => DB::table('dukungan')
+                    ->where('id_pengguna', $u->id_pengguna)
+                    ->count(),
         ],
     ]);
     }
