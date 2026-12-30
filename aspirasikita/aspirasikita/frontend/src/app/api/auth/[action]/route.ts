@@ -56,10 +56,10 @@ export async function POST(
     // Ambil role dari respons Laravel
     const role = d.role ?? d.user?.role;
 
-    // Validasi role saat login
+    // Validasi role: Admin, Dosen, dan Mahasiswa
     if (
       action === "login" &&
-      !["admin", "mahasiswa"].includes(role)
+      !["admin", "dosen", "mahasiswa"].includes(role)
     ) {
       return NextResponse.json(
         { message: "Role pengguna tidak dikenali." },
@@ -80,7 +80,9 @@ export async function POST(
       d.redirect ??
       (role === "admin"
         ? "/admin/dashboard"
-        : "/dashboard");
+        : role === "dosen"
+          ? "/dosen/dashboard"
+          : "/dashboard");
 
     // Buat respons untuk frontend
     const out = NextResponse.json({

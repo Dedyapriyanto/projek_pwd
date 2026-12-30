@@ -41,6 +41,8 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       });
 
       const d = await res.json().catch(() => ({}));
+      
+      console.log("RESPONS LOGIN:", d);
 
       if (!res.ok) {
         setErr(d.message ?? "Gagal");
@@ -49,14 +51,18 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
 
       if (!reg) {
         // Validasi role ketika login
-        if (d.role !== "admin" && d.role !== "mahasiswa") {
+        if (!["admin", "dosen", "mahasiswa"].includes(d.role)) {
           setErr("Role pengguna tidak dikenali.");
-          return;
-        }
+        return;
+      }
 
         router.push(
           d.redirect ||
-            (d.role === "admin" ? "/admin/dashboard" : "/dashboard")
+            (d.role === "admin"
+              ? "/admin/dashboard"
+              : d.role === "dosen"
+                ? "/dosen/dashboard"
+                : "/dashboard")
         );
       } else {
         // Redirect setelah registrasi mahasiswa

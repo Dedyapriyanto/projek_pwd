@@ -53,6 +53,7 @@ class AuthController extends Controller
         ], 201);
     }
 
+  
     // LOGIN
     public function login(Request $r)
     {
@@ -61,7 +62,6 @@ class AuthController extends Controller
             'password' => 'required|string|max:255',
         ]);
 
-        // Mencari pengguna berdasarkan email atau NIM/NIP.
         $u = Pengguna::where(function ($query) use ($d) {
             $query->where('email', $d['login'])
                 ->orWhere('nim_nip', $d['login']);
@@ -69,20 +69,21 @@ class AuthController extends Controller
 
         if (!$u || !Hash::check($d['password'], $u->password_hash)) {
             return response()->json([
-                'message' => 'Email/NIM atau kata sandi salah.',
+                'message' => 'Email/NIM/NIP atau kata sandi salah.',
             ], 401);
         }
 
-        // Membatasi role yang diperbolehkan login.
-        if (!in_array($u->role, ['admin', 'mahasiswa'], true)) {
+        if (!in_array($u->role, ['admin', 'dosen', 'mahasiswa'], true)) {
             return response()->json([
                 'message' => 'Role pengguna tidak dikenali.',
             ], 403);
         }
 
-        $redirect = $u->role === 'admin'
-            ? '/admin/dashboard'
-            : '/dashboard';
+        $redirect = match ($u->role) {
+            'admin' => '/admin/dashboard',
+            'dosen' => '/dosen/dashboard',
+            'mahasiswa' => '/dashboard',
+        };
 
         return response()->json([
             'message' => 'Login berhasil.',
@@ -90,12 +91,14 @@ class AuthController extends Controller
             'role' => $u->role,
             'redirect' => $redirect,
             'token' => JwtService::issue($u),
-        ]);
+        ], 200);
     }
+
 
     // MELIHAT PROFIL DAN STATISTIK
     public function profile()
     {
+        /** @var Pengguna|null $u */
         $u = auth('api')->user();
 
         if (!$u) {
@@ -127,6 +130,7 @@ class AuthController extends Controller
     // UPDATE PROFILE
     public function updateProfile(Request $r)
     {
+        /** @var Pengguna|null $u */
         $u = auth('api')->user();
 
         if (!$u) {
@@ -146,7 +150,8 @@ class AuthController extends Controller
             ],
             'id_prodi' => 'nullable|exists:prodi,id_prodi',
         ]);
-
+        
+        /** @var Pengguna|null $u */
         $u->update($d);
 
         return response()->json(
@@ -157,6 +162,7 @@ class AuthController extends Controller
     // UPDATE PASSWORD
     public function updatePassword(Request $r)
     {
+        /** @var Pengguna|null $u */
         $u = auth('api')->user();
 
         if (!$u) {
@@ -189,6 +195,7 @@ class AuthController extends Controller
     // ME
     public function me()
     {
+        /** @var Pengguna|null $u */
         $u = auth('api')->user();
 
         if (!$u) {
@@ -227,6 +234,7 @@ class AuthController extends Controller
     }
 
     // JWT ME
+    /** @var Pengguna|null $u */
     public function jwtMe()
     {
         /** @var JwtGuard $guard */

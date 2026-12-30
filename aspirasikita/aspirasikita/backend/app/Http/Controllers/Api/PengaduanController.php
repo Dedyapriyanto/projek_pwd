@@ -42,6 +42,16 @@ class PengaduanController extends Controller
         return auth('api')->user()?->role === 'admin';
     }
 
+    // MEMERIKSA ROLE ADMIN ATAU DOSEN
+    private function isAdminOrDosen(): bool
+    {
+        return in_array(
+            auth('api')->user()?->role,
+            ['admin', 'dosen'],
+            true
+        );
+    }
+
     // MEMERIKSA ROLE ADMIN ATAU PETUGAS
     private function isStaff(): bool
     {
@@ -89,7 +99,7 @@ class PengaduanController extends Controller
 
         $q = $this->base()->orderByDesc('p.created_at');
 
-        // Admin melihat semua aspirasi.
+        // Admin dan Dosen melihat semua aspirasi.
         // Mahasiswa hanya melihat aspirasi miliknya.
         if (!$this->isAdminOrDosen()) {
             $q->where('p.id_pengguna', auth('api')->id());
@@ -173,9 +183,10 @@ class PengaduanController extends Controller
 
         abort_if(!$p, 404, 'Aspirasi tidak ditemukan.');
 
+        // Admin dan Dosen boleh melihat semua detail aspirasi.
         // Mahasiswa hanya boleh melihat aspirasi miliknya.
         if (
-            !$this->isAdmin() &&
+            !$this->isAdminOrDosen() &&
             !DB::table('pengaduan')
                 ->where('id_pengaduan', $id)
                 ->where('id_pengguna', auth('api')->id())
@@ -275,9 +286,9 @@ class PengaduanController extends Controller
     public function tanggapan(Request $r, int $id)
     {
         abort_unless(
-            $this->isAdmin(),
+            $this->isAdminOrDosen(),
             403,
-            'Hanya admin yang dapat memberikan tanggapan.'
+            'Hanya admin atau dosen yang dapat memberikan tanggapan.'
         );
 
         $d = $r->validate([
@@ -318,7 +329,7 @@ class PengaduanController extends Controller
         ]);
 
         $hasil = DB::transaction(function () use ($id, $d) {
-            // Mengunci baris selama proses perubahan status.
+            // Mengunci baris selama proses perubahan.
             $p = DB::table('pengaduan')
                 ->where('id_pengaduan', $id)
                 ->lockForUpdate()

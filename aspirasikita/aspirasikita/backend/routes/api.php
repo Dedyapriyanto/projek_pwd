@@ -43,6 +43,7 @@ Route::middleware('auth:api')->group(function () {
         Route::post('admin/kategori', [AdminController::class, 'kategoriStore']);
         Route::patch('admin/kategori/{id}', [AdminController::class, 'kategoriUpdate']);
         Route::delete('admin/kategori/{id}', [AdminController::class, 'kategoriDestroy']);
+        Route::post('admin/dosen', [AdminController::class, 'storeDosen']);
 
         // tambahkan di sini:
         Route::get('admin/kategori', [AdminController::class, 'kategoriIndex']);
