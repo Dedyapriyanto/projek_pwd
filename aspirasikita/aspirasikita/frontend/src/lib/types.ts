@@ -1,4 +1,11 @@
-export type User = { id_pengguna: number; nama: string; email: string; nim_nip: string; role: "mahasiswa" | "petugas" | "admin" };
+export type User = {
+  id_pengguna: number;
+  nama: string;
+  email: string;
+  nim_nip: string;
+  role: "mahasiswa" | "admin";
+};
+
 export type Aspirasi = {
   id_pengaduan: number; kode_tiket: string; judul: string; isi: string; lokasi: string | null; status: string;
   created_at: string; nama_kategori: string; pelapor: string | null; total_dukungan: number;

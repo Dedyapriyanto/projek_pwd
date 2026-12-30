@@ -12,11 +12,25 @@ use RuntimeException;
 class JwtService
 {
     /**
+     * Mengambil secret JWT dari konfigurasi.
+     */
+    private static function secret(): string
+    {
+        $secret = config('jwt.secret');
+
+        if (!is_string($secret) || $secret === '') {
+            throw new RuntimeException('JWT_SECRET belum dikonfigurasi.');
+        }
+
+        return $secret;
+    }
+
+    /**
      * Masa berlaku token dalam detik.
      */
     public static function ttl(): int
     {
-        return (int) env('JWT_TTL', 28800);
+        return (int) config('jwt.ttl', 28800);
     }
 
     /**
@@ -33,7 +47,7 @@ class JwtService
             'role' => $u->role,
             'iat' => $now,
             'exp' => $now + self::ttl(),
-        ], env('JWT_SECRET'), 'HS256');
+        ], self::secret(), 'HS256');
     }
 
     /**
@@ -43,7 +57,7 @@ class JwtService
     {
         $payload = JWT::decode(
             $token,
-            new Key(env('JWT_SECRET'), 'HS256')
+            new Key(self::secret(), 'HS256')
         );
 
         if (empty($payload->jti)) {

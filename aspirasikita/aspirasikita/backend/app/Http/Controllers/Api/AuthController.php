@@ -14,14 +14,24 @@ use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
-    // REGISTER
+    // REGISTER MAHASISWA
     public function register(Request $r)
     {
         $d = $r->validate([
             'nama' => 'required|string|max:120',
-            'nim_nip' => 'required|string|unique:pengguna',
-            'email' => 'required|email|unique:pengguna',
-            'password' => 'required|string|min:8',
+            'nim_nip' => [
+                'required',
+                'string',
+                'max:30',
+                Rule::unique('pengguna', 'nim_nip'),
+            ],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('pengguna', 'email'),
+            ],
+            'password' => 'required|string|min:8|max:255',
             'id_prodi' => 'nullable|exists:prodi,id_prodi',
         ]);
 
@@ -35,7 +45,10 @@ class AuthController extends Controller
         ]);
 
         return response()->json([
-            'user' => $u,
+            'message' => 'Registrasi berhasil.',
+            'user' => $u->makeHidden(['password_hash']),
+            'role' => $u->role,
+            'redirect' => '/dashboard',
             'token' => JwtService::issue($u),
         ], 201);
     }
@@ -44,34 +57,50 @@ class AuthController extends Controller
     public function login(Request $r)
     {
         $d = $r->validate([
-            'login' => 'required|string',
-            'password' => 'required|string',
+            'login' => 'required|string|max:255',
+            'password' => 'required|string|max:255',
         ]);
 
-        $u = Pengguna::where('email', $d['login'])
-            ->orWhere('nim_nip', $d['login'])
-            ->first();
+        // Mencari pengguna berdasarkan email atau NIM/NIP.
+        $u = Pengguna::where(function ($query) use ($d) {
+            $query->where('email', $d['login'])
+                ->orWhere('nim_nip', $d['login']);
+        })->first();
 
         if (!$u || !Hash::check($d['password'], $u->password_hash)) {
             return response()->json([
-                'message' => 'Email/NIM atau kata sandi salah.'
+                'message' => 'Email/NIM atau kata sandi salah.',
             ], 401);
         }
 
+        // Membatasi role yang diperbolehkan login.
+        if (!in_array($u->role, ['admin', 'mahasiswa'], true)) {
+            return response()->json([
+                'message' => 'Role pengguna tidak dikenali.',
+            ], 403);
+        }
+
+        $redirect = $u->role === 'admin'
+            ? '/admin/dashboard'
+            : '/dashboard';
+
         return response()->json([
-            'user' => $u,
+            'message' => 'Login berhasil.',
+            'user' => $u->makeHidden(['password_hash']),
+            'role' => $u->role,
+            'redirect' => $redirect,
             'token' => JwtService::issue($u),
         ]);
     }
 
-    // PROFILE
+    // MELIHAT PROFIL DAN STATISTIK
     public function profile()
     {
         $u = auth('api')->user();
 
         if (!$u) {
             return response()->json([
-                'message' => 'Unauthenticated.'
+                'message' => 'Unauthenticated.',
             ], 401);
         }
 
@@ -84,7 +113,7 @@ class AuthController extends Controller
             ->first();
 
         return response()->json([
-            'user' => $u,
+            'user' => $u->makeHidden(['password_hash']),
             'statistik' => [
                 'aspirasi' => (int) ($stat->total ?? 0),
                 'selesai' => (int) ($stat->selesai ?? 0),
@@ -98,12 +127,11 @@ class AuthController extends Controller
     // UPDATE PROFILE
     public function updateProfile(Request $r)
     {
-        /** @var Pengguna|null $u */
         $u = auth('api')->user();
 
         if (!$u) {
             return response()->json([
-                'message' => 'Unauthenticated.'
+                'message' => 'Unauthenticated.',
             ], 401);
         }
 
@@ -112,6 +140,7 @@ class AuthController extends Controller
             'email' => [
                 'required',
                 'email',
+                'max:255',
                 Rule::unique('pengguna', 'email')
                     ->ignore($u->id_pengguna, 'id_pengguna'),
             ],
@@ -120,29 +149,30 @@ class AuthController extends Controller
 
         $u->update($d);
 
-        return response()->json($u->fresh());
+        return response()->json(
+            $u->fresh()->makeHidden(['password_hash'])
+        );
     }
 
     // UPDATE PASSWORD
     public function updatePassword(Request $r)
     {
-        /** @var Pengguna|null $u */
         $u = auth('api')->user();
 
         if (!$u) {
             return response()->json([
-                'message' => 'Unauthenticated.'
+                'message' => 'Unauthenticated.',
             ], 401);
         }
 
         $d = $r->validate([
             'password_lama' => 'required|string',
-            'password_baru' => 'required|string|min:8',
+            'password_baru' => 'required|string|min:8|max:255',
         ]);
 
         if (!Hash::check($d['password_lama'], $u->password_hash)) {
             return response()->json([
-                'message' => 'Kata sandi lama salah.'
+                'message' => 'Kata sandi lama salah.',
             ], 422);
         }
 
@@ -151,14 +181,25 @@ class AuthController extends Controller
         ]);
 
         return response()->json([
-            'ok' => true
+            'message' => 'Kata sandi berhasil diperbarui.',
+            'ok' => true,
         ]);
     }
 
     // ME
     public function me()
     {
-        return response()->json(auth('api')->user());
+        $u = auth('api')->user();
+
+        if (!$u) {
+            return response()->json([
+                'message' => 'Unauthenticated.',
+            ], 401);
+        }
+
+        return response()->json(
+            $u->makeHidden(['password_hash'])
+        );
     }
 
     // JWT LOGIN
@@ -173,7 +214,7 @@ class AuthController extends Controller
 
         if (!$u || !Hash::check($d['password'], $u->password_hash)) {
             return response()->json([
-                'message' => 'Email atau kata sandi salah.'
+                'message' => 'Email atau kata sandi salah.',
             ], 401);
         }
 
@@ -196,7 +237,7 @@ class AuthController extends Controller
 
         if (!$u || !$p) {
             return response()->json([
-                'message' => 'Unauthenticated.'
+                'message' => 'Unauthenticated.',
             ], 401);
         }
 
@@ -220,14 +261,14 @@ class AuthController extends Controller
 
         if (!$payload) {
             return response()->json([
-                'message' => 'Unauthenticated.'
+                'message' => 'Unauthenticated.',
             ], 401);
         }
 
         JwtService::revoke($payload);
 
         return response()->json([
-            'message' => 'Logout berhasil. Token sudah tidak berlaku.'
+            'message' => 'Logout berhasil. Token sudah tidak berlaku.',
         ]);
     }
 
