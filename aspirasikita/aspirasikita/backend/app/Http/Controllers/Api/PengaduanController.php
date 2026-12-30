@@ -91,7 +91,7 @@ class PengaduanController extends Controller
 
         // Admin melihat semua aspirasi.
         // Mahasiswa hanya melihat aspirasi miliknya.
-        if (!$this->isAdmin()) {
+        if (!$this->isAdminOrDosen()) {
             $q->where('p.id_pengguna', auth('api')->id());
         }
 
