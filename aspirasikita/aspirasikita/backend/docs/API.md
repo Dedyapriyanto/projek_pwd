@@ -178,7 +178,7 @@ POST /api/auth/login
 
 **422**: field `login` atau `password` kosong.
 
-Isi token (payload JWT): `iss` (URL aplikasi), `sub` (id pengguna), `role`, `iat` (waktu terbit), dan `exp` (kedaluwarsa, 28800 detik setelah terbit).
+Isi token (payload JWT): `iss` (URL aplikasi), `sub` (id pengguna), `jti` (id unik token), `iat` (waktu terbit), `nbf` (waktu mulai berlaku), `exp` (kedaluwarsa, 28800 detik setelah terbit), `nama`, `email`, `role`, dan `access` (tingkat akses).
 
 ### 3.3 Data akun saat ini
 
