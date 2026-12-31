@@ -1,9 +1,11 @@
 <?php
 namespace App\Http\Controllers\Api;
+use Illuminate\Support\Facades\Hash;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+
 
 class AdminController extends Controller {
     private function admin(): void {
@@ -28,7 +30,9 @@ class AdminController extends Controller {
 
     public function updateRole(Request $r, int $id) {
         $this->admin();
-        $d = $r->validate(['role' => 'required|in:mahasiswa,petugas,admin']);
+        $d = $r->validate([
+            'role' => 'required|in:mahasiswa,dosen,petugas,admin'
+        ]);
         abort_if($id === (int) auth('api')->id(), 422, 'Anda tidak dapat mengubah peran akun sendiri.');
         abort_unless(DB::table('pengguna')->where('id_pengguna', $id)->exists(), 404, 'Pengguna tidak ditemukan.');
         DB::table('pengguna')->where('id_pengguna', $id)->update(['role' => $d['role']]);
@@ -89,5 +93,30 @@ class AdminController extends Controller {
             'Kategori masih dipakai pengaduan, tidak bisa dihapus.');
         DB::table('kategori')->where('id_kategori', $id)->delete();
         return response()->noContent();
+    }
+    public function storeDosen(Request $r)
+    {
+        $this->admin();
+
+        $d = $r->validate([
+            'nama' => 'required|string|max:120',
+            'nim_nip' => 'required|string|max:30|unique:pengguna,nim_nip',
+            'email' => 'required|email|max:255|unique:pengguna,email',
+            'password' => 'required|string|min:8|max:255',
+        ]);
+
+        $id = DB::table('pengguna')->insertGetId([
+            'nama' => $d['nama'],
+            'nim_nip' => $d['nim_nip'],
+            'email' => $d['email'],
+            'password_hash' => Hash::make($d['password']),
+            'role' => 'dosen',
+        ]);
+
+        return response()->json([
+            'message' => 'Akun dosen berhasil dibuat.',
+            'id_pengguna' => $id,
+            'role' => 'dosen',
+        ], 201);
     }
 }

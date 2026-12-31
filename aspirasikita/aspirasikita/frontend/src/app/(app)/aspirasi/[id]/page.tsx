@@ -23,7 +23,7 @@ export default function DetailPage({ params }: { params: Promise<{ id: string }>
   async function dukung() { await api(`pengaduan/${id}/dukung`, { method: "POST" }); load(); }
 
   if (!d) return <p>Memuat…</p>;
-  const staff = me && ["admin", "petugas"].includes(me.role);
+  const staff = me?.role === "admin";
   return (
     <div className="space-y-5">
       <article className="space-y-3 rounded-2xl bg-white p-6 shadow">

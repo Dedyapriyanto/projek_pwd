@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+// use App\Models\User;
 
 return [
 
@@ -36,13 +36,21 @@ return [
     | Supported: "session"
     |
     */
-
     'guards' => [
-        'web' => ['driver' => 'session', 'provider' => 'users'],
-        'api' => ['driver' => 'jwt', 'provider' => 'users'],
+        'web' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
+        'api' => [
+            'driver' => 'jwt',
+            'provider' => 'users',
+        ],
     ],
     'providers' => [
-        'users' => ['driver' => 'eloquent', 'model' => App\Models\Pengguna::class],
+        'users' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Pengguna::class,
+        ],
     ],
 
     /*
@@ -61,13 +69,6 @@ return [
     | Supported: "database", "eloquent"
     |
     */
-
-    'providers' => [
-        'users' => [
-            'driver' => 'eloquent',
-            'model' => App\Models\Pengguna::class,
-        ],
-    ],
 
     /*
     |--------------------------------------------------------------------------
